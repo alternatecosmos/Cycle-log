@@ -5,494 +5,547 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Cycle log</title>
-<meta name="claude:search" content="A one-file period and ovulation log that keeps every entry in the browser on this device. Tap a day on the month calendar to log flow and symptoms, add a past period by its start and end dates, and see the cycle day, an estimated next period and an estimated fertile window worked out from past cycles. A Text my partner button opens the phone's messaging app with a ready note. Export, import and copy a backup. Dark night-time colours, like a period tracker app.">
+<meta name="theme-color" content="#fffaf7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Petal">
+<title>Petal cycle tracker</title>
+<meta name="claude:search" content="Petal, a one-file period tracker that keeps every entry on this device. A ring shows the cycle day and days until the next period, a Log period button opens a sheet for start date and flow, and a month calendar marks period, predicted period, fertile window and ovulation estimates. A Text my partner card fills a message from templates and opens the phone's messaging app. Back up and restore. Soft pink, like a period tracker app.">
 <style>
-:root{color-scheme:dark;--bg:#211a33;--card:#2f2549;--line:#43375f;--ink:#f6f0e4;--dim:#c4bad8;--rose:#ff7d9c;--teal:#6fd3c1;--peach:#ffb38a}
+:root{color-scheme:light;--paper:#fffaf7;--ink:#37272c;--muted:#725a63;--rose:#a53e61;--petal:#f6d4df;--fertile:#f4e8f8;--orchid:#825293;--line:#edddd9;--serif:ui-serif,'New York',Georgia,'Times New Roman',serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,'SF Pro Rounded',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-x:clip}
-main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:20px;font-weight:800;margin:0 0 2px}
-.sub{color:var(--dim);font-size:14px;margin:0 0 16px}
-h2{font-size:16px;margin:22px 0 8px}
-.now{background:var(--card);border-radius:24px;padding:20px 18px;text-align:center}
-.now b{display:block;font-size:52px;line-height:1.05;font-weight:800;color:var(--rose)}
-.now .lbl{color:var(--dim);font-size:15px}
-.est{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
-.est div{background:var(--card);border-radius:16px;padding:12px}
-.est span{display:block;font-size:13px;color:var(--dim)}
-.est strong{display:block;font-size:17px;line-height:1.3}
-.est .fert strong{color:var(--teal)}
-.late{margin:8px 0 0;color:var(--peach);font-size:14px}
-button{font:inherit;font-weight:800;border:0;border-radius:16px;min-height:48px;cursor:pointer;color:var(--bg)}
-button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--ink);outline-offset:2px}
-.cal{background:var(--card);border-radius:20px;padding:12px}
-.calhead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.calhead b{flex:1;text-align:center;font-size:17px}
-.nav{background:var(--line);color:var(--ink);min-width:48px;font-size:20px}
-.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.wd{text-align:center;font-size:12px;color:var(--dim);padding:2px 0}
-.d{position:relative;aspect-ratio:1;min-height:40px;border-radius:12px;background:transparent;color:var(--ink);font-weight:700;font-size:15px;padding:0}
-.d.out{color:#7d7298}
-.d.fert{background:rgba(111,211,193,.22)}
-.d.pred{box-shadow:inset 0 0 0 2px var(--rose)}
-.d.per{background:var(--rose);color:var(--bg)}
-.d.today{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
-.d.sel{outline:3px solid var(--ink);outline-offset:-1px}
-.d i{position:absolute;left:50%;bottom:4px;width:6px;height:6px;margin-left:-3px;border-radius:50%}
-.d i.ov{background:var(--teal)}
-.d i.sp{background:var(--rose)}
-.d i.sym{background:var(--peach)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--dim);margin-top:10px}
-.legend span{display:flex;align-items:center;gap:6px}
-.sw{width:16px;height:16px;border-radius:5px;display:inline-block}
-.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
-.editor{background:var(--card);border-radius:20px;padding:14px}
-.edhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.edhead b{flex:1;font-size:17px}
-.small{background:var(--line);color:var(--ink);min-height:44px;padding:0 12px;font-size:14px}
-.flows{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}
-.flow{background:var(--line);color:var(--ink);min-height:56px;font-size:14px;padding:0 2px}
-.flow[aria-pressed=true]{background:var(--rose);color:var(--bg)}
-.flow[data-flow=none][aria-pressed=true]{background:var(--dim)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.chip{background:var(--line);color:var(--ink);min-height:44px;padding:0 14px;font-size:14px;border-radius:22px}
-.chip[aria-pressed=true]{background:var(--peach);color:var(--bg)}
-.lab{display:block;font-size:14px;color:var(--dim);margin:0 0 6px}
-input[type=text],input[type=date]{font:inherit;font-size:16px;width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
-.future{color:var(--peach);font-size:14px;margin:0 0 10px}
-.past{background:var(--card);border-radius:20px;padding:14px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
-.add{width:100%;background:var(--rose);font-size:17px;min-height:56px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
-.stats div{background:var(--card);border-radius:16px;padding:12px;text-align:center}
-.stats b{display:block;font-size:26px;line-height:1.1}
-.stats span{font-size:13px;color:var(--dim)}
-ul{list-style:none;padding:0;margin:0}
-li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-li .w{flex:1}
-li .c{color:var(--dim);font-size:14px;text-align:right}
-li button{min-height:44px;min-width:44px;background:transparent;color:var(--dim);font-size:14px;border-radius:12px}
-.backup{display:flex;flex-wrap:wrap;gap:8px}
-.backup button,.backup label{flex:1 1 140px;background:var(--line);color:var(--ink);min-height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer}
-.backup input{position:absolute;opacity:0;width:1px;height:1px}
-.note{color:var(--dim);font-size:13px;margin:12px 0 0}
-.partner{background:var(--card);border-radius:20px;padding:14px}
-.partner textarea{font:inherit;font-size:16px;width:100%;min-height:76px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;resize:vertical}
-.field{margin-bottom:10px}
-.fillrow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
-.textbtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:64px;border-radius:18px;background:var(--teal);color:var(--bg);font-weight:800;font-size:20px;text-decoration:none}
-.textbtn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.textbtn[aria-disabled=true]{opacity:.55}
-#msg{min-height:1.5em;color:var(--teal);font-size:14px;margin-top:8px}
-@media (prefers-reduced-motion:no-preference){button{transition:transform .08s}button:active{transform:scale(.97)}}
+html{-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{margin:0;background:#f4ebe7;color:var(--ink);font:16px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:where(a,button,input,select,textarea,label):focus-visible{outline:2px solid currentColor;outline-offset:2px}
+svg.i{flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:390px;min-height:100dvh;margin:0 auto;background:var(--paper);padding:4px 16px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;box-shadow:0 0 60px #70455415}
+header{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 2px;flex:none}
+.brand{display:flex;align-items:center;gap:6px;color:var(--rose)}
+.brand b{font:400 27px/1 var(--serif);letter-spacing:-.055em;color:var(--ink)}
+.brand b span{color:var(--rose)}
+.local{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:600;color:var(--muted)}
+.ringwrap{display:flex;justify-content:center;padding:2px 0 8px}
+.ring{position:relative;width:138px;height:138px;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;width:100%;height:100%}
+.ring .c{position:relative;margin-top:2px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.ring .k{font-size:12px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.ring h1{margin:0;font:400 34px/1 var(--serif);letter-spacing:-.06em}
+.ring .r{margin:4px 0 0;font-size:14px;font-weight:600;line-height:1.2;color:var(--rose)}
+.ring .e{margin-top:2px;font-size:12px;line-height:1.2;color:var(--muted)}
+.primary{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:99px;background:var(--rose);color:#fff;font-size:14px;font-weight:600;padding:0 16px;width:100%}
+.primary:hover{background:#903450}
+.logbtn{min-height:46px;font-size:15px;box-shadow:0 4px 10px #a53e6124}
+.card{border:1px solid var(--line);background:#fff;border-radius:22px;margin-top:8px}
+.cal{padding:0 10px 8px}
+.calhead{display:flex;align-items:center;justify-content:space-between;padding-left:6px}
+.monthbtn{display:flex;align-items:center;gap:4px;min-height:44px;font-size:16px;font-weight:700;border-radius:6px;text-align:left}
+.tools{display:flex;align-items:center;flex:none}
+.textbtn{min-height:44px;border-radius:99px;padding:0 6px;font-size:14px;font-weight:600;color:var(--rose)}
+.textbtn:hover,.iconbtn:hover{background:var(--paper)}
+.iconbtn{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:14px;line-height:18px;font-weight:500;color:var(--muted)}
+.day{display:grid;place-items:center;height:44px;border-radius:50%}
+button.day:hover{background:var(--paper)}
+.dot{position:relative;display:grid;place-items:center;width:33px;height:33px;border-radius:50%}
+.dot.in{color:var(--ink)}
+.dot.act{background:var(--petal);color:#722341}
+.dot.pred{border:1px solid var(--rose);color:var(--rose)}
+.dot.fert{background:var(--fertile);color:#613b6d}
+.dot.now{outline:2px solid var(--ink);outline-offset:-1px;font-weight:700}
+.dot i{position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--orchid)}
+.legend{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;padding-top:2px;font-size:12px;font-weight:500;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:4px}
+.legend s{display:inline-block;width:10px;height:10px;border-radius:50%;text-decoration:none}
+.partner{padding:0 10px 10px}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:4px;padding-left:4px}
+.phead h2{display:flex;align-items:center;gap:6px;margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.phead h2 span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#f9e8ed;color:var(--rose)}
+.temps{display:grid;grid-template-columns:.95fr 1.12fr 1.12fr;gap:4px}
+.temp{display:flex;align-items:flex-start;min-height:44px;padding-top:2px;border-radius:99px}
+.temp span{display:flex;align-items:center;justify-content:center;width:100%;min-height:33px;border-radius:99px;border:1px solid var(--line);background:var(--paper);color:var(--muted);padding:0 4px;font-size:14px;font-weight:500;line-height:1.15;text-align:center}
+.temp:hover span{border-color:var(--rose)}
+.temp[aria-pressed=true] span{border-color:#e9b9c9;background:#fae5ec;color:#792b48}
+.msgrow{display:flex;align-items:center;gap:8px}
+.msgrow textarea{flex:1;height:46px;resize:none;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:4px 12px;font-size:16px;line-height:19px}
+.send{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;flex:none;border-radius:99px;border:1px solid #ead1da;background:#fae5ec;color:#792b48;padding:0 12px;font-size:14px;font-weight:600;text-decoration:none}
+.send:hover{background:var(--petal)}
+.send[hidden]{display:none}
+footer{text-align:center;padding-bottom:4px}
+.links{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;color:var(--rose)}
+.links button{min-height:44px;padding:0 4px;text-decoration:underline;text-decoration-color:#c58b9f;text-underline-offset:3px}
+footer p{max-width:320px;margin:0 auto;font-size:14px;line-height:16px;color:var(--muted)}
+footer p[hidden]{display:none}
+.sample{margin-top:6px!important;font-size:13px!important}
+.alert{margin-top:8px!important;font-weight:600;color:var(--rose)!important}
+#toast{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:10;max-width:90%;width:max-content;background:var(--ink);color:#fff;border-radius:99px;padding:8px 16px;font-size:14px;box-shadow:0 8px 24px #0003;pointer-events:none}
+#toast:empty{display:none}
+dialog{position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:390px;max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:28px 28px 0 0;background:var(--paper);color:var(--ink);padding:0;box-shadow:0 -10px 40px #0002}
+dialog::backdrop{background:#422b3559}
+.sheet{padding:8px 20px calc(24px + env(safe-area-inset-bottom))}
+.grab{width:36px;height:4px;border-radius:99px;background:var(--line);margin:4px auto}
+.shead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.shead h2{margin:0;font:400 27px/1.2 var(--serif);letter-spacing:-.02em}
+form>*+*,.stack>*+*{margin-top:12px}
+.lbl{display:block;font-size:14px;font-weight:600}
+.field{display:block;width:100%;min-height:44px;margin-top:4px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px 12px;font-size:16px;color:var(--ink)}
+.help{margin:0;font-size:14px;color:var(--muted)}
+fieldset{border:0;margin:0;padding:0}
+legend{font-size:14px;font-weight:600;margin-bottom:6px;padding:0}
+.flows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.flows label{position:relative;display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:99px;background:#fff;font-size:14px;font-weight:600;cursor:pointer}
+.flows input{position:absolute;opacity:0;width:1px;height:1px}
+.flows label:has(input:checked){border-color:var(--rose);background:var(--petal);color:#722341}
+.flows label:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ghost{display:block;width:100%;min-height:44px;border-radius:99px;font-size:14px;font-weight:600;color:var(--rose)}
+.err{margin:0;font-size:14px;color:var(--rose)}
+.err:empty{display:none}
+@media (prefers-reduced-motion:no-preference){.primary,.send,.temp span{transition:background .15s,border-color .15s}}
 </style>
 </head>
 <body>
 <main>
-  <h1>Cycle log</h1>
-  <p class="sub">Saved only in this browser, on this device. No account, and it works offline.</p>
+  <header>
+    <div class="brand"><svg class="i" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12C6 11 5 7 8 5c2-1 4 1 4 7Zm0 0c-1-6 2-9 5-7 3 2 1 6-5 7Zm0 0c6-2 9 1 7 4-2 3-6 1-7-4Zm0 0c4 5 2 9-1 8-4 0-4-5 1-8Zm0 0c-4 5-8 4-9 1-1-4 4-5 9-1Z"/></svg><b>petal<span>.</span></b></div>
+    <span class="local"><svg class="i" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>On this device</span>
+  </header>
 
-  <section class="now" aria-live="polite">
-    <b id="dayNum">--</b>
-    <span class="lbl" id="dayLbl">Log your first period day to start</span>
-  </section>
-  <div class="est">
-    <div><span>Next period, estimate</span><strong id="nextP">--</strong></div>
-    <div class="fert"><span id="fertLbl">Fertile window, estimate</span><strong id="fertW">--</strong></div>
-  </div>
-  <p class="late" id="late" hidden></p>
+  <section class="ringwrap" aria-label="Cycle status" id="ring"></section>
+  <button type="button" class="primary logbtn" id="logBtn"></button>
 
-  <h2>Calendar</h2>
-  <div class="cal">
+  <section class="card cal" aria-label="Cycle calendar">
     <div class="calhead">
-      <button class="nav" id="prevM" aria-label="Previous month">‹</button>
-      <b id="monthName"></b>
-      <button class="nav" id="nextM" aria-label="Next month">›</button>
+      <button type="button" class="monthbtn" id="monthBtn"></button>
+      <div class="tools">
+        <button type="button" class="textbtn" id="todayBtn">Today</button>
+        <button type="button" class="iconbtn" id="prevM" aria-label="Previous month"><svg class="i" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+        <button type="button" class="iconbtn" id="nextM" aria-label="Next month"><svg class="i" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+      </div>
     </div>
     <div class="grid" id="grid"></div>
-    <div class="legend">
-      <span><i class="sw" style="background:var(--rose)"></i>Period</span>
-      <span><i class="sw" style="box-shadow:inset 0 0 0 2px var(--rose)"></i>Next period, estimate</span>
-      <span><i class="sw" style="background:rgba(111,211,193,.35)"></i>Fertile window, estimate</span>
-      <span><i class="dot" style="background:var(--teal)"></i>Ovulation, estimate</span>
-      <span><i class="dot" style="background:var(--peach)"></i>Symptoms logged</span>
+    <div class="legend" aria-label="Calendar legend">
+      <span><s style="background:var(--petal)"></s>Period</span>
+      <span><s style="border:1px solid var(--rose)"></s>Predicted</span>
+      <span><s style="background:var(--fertile)"></s>Fertile</span>
+      <span><s style="background:var(--orchid);transform:scale(.62)"></s>Ovulation</span>
+      <span>· estimates</span>
     </div>
-  </div>
+  </section>
 
-  <h2>Log a day</h2>
-  <div class="editor">
-    <div class="edhead">
-      <b id="selName"></b>
-      <button class="small" id="todayBtn">Today</button>
+  <section class="card partner" aria-labelledby="partnerTitle">
+    <div class="phead">
+      <h2 id="partnerTitle"><span><svg class="i" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L4 20l1-3.9a8.5 8.5 0 1 1 15.5-4.6Z"/></svg></span>Text my partner</h2>
+      <button type="button" class="textbtn" id="numBtn"></button>
     </div>
-    <p class="future" id="futureNote" hidden>You can log days up to today.</p>
-    <p class="lab" id="flowLab">Flow</p>
-    <div class="flows" role="group" aria-labelledby="flowLab">
-      <button class="flow" data-flow="none">None</button>
-      <button class="flow" data-flow="spotting">Spotting</button>
-      <button class="flow" data-flow="light">Light</button>
-      <button class="flow" data-flow="medium">Medium</button>
-      <button class="flow" data-flow="heavy">Heavy</button>
+    <div class="temps" aria-label="Message templates" id="temps"></div>
+    <div class="msgrow">
+      <textarea id="msg" aria-label="Message to partner" maxlength="300"></textarea>
+      <a class="send" id="sendLink" hidden><svg class="i" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.5 18-3.3-7.2L3 10.5 21 3Zm0 0L10.2 13.8"/></svg>Send</a>
+      <button type="button" class="send" id="sendNoNum"><svg class="i" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.5 18-3.3-7.2L3 10.5 21 3Zm0 0L10.2 13.8"/></svg>Send</button>
     </div>
-    <p class="lab" id="symLab">Symptoms and signs</p>
-    <div class="chips" role="group" aria-labelledby="symLab" id="chips"></div>
-    <label class="lab" for="note">Note</label>
-    <input type="text" id="note" maxlength="200" autocomplete="off" placeholder="Anything else about today">
-  </div>
+  </section>
 
-  <h2>Add a past period</h2>
-  <div class="past">
-    <div class="two">
-      <div><label class="lab" for="pStart">First day</label><input type="date" id="pStart"></div>
-      <div><label class="lab" for="pEnd">Last day</label><input type="date" id="pEnd"></div>
+  <footer>
+    <div class="links">
+      <button type="button" id="backupBtn">Back up my data</button>
+      <span aria-hidden="true" style="color:var(--muted)">·</span>
+      <button type="button" id="restoreBtn">Restore backup</button>
     </div>
-    <button class="add" id="addPast">Add period</button>
-  </div>
-
-  <h2>Your cycles</h2>
-  <div class="stats">
-    <div><b id="sCycle">--</b><span>average cycle, days</span></div>
-    <div><b id="sPeriod">--</b><span>average period, days</span></div>
-    <div><b id="sCount">0</b><span>periods logged</span></div>
-  </div>
-  <ul id="hist"></ul>
-
-  <h2>Text my partner</h2>
-  <div class="partner">
-    <div class="field"><label class="lab" for="pPhone">Partner's phone number</label><input type="tel" id="pPhone" autocomplete="off" inputmode="tel" placeholder="Their mobile number"></div>
-    <label class="lab" for="pNote">Message</label>
-    <textarea id="pNote" maxlength="300"></textarea>
-    <div class="fillrow">
-      <button class="small" id="fillPms">PMS week</button>
-      <button class="small" id="fillNext">My next period date</button>
-      <button class="small" id="fillStart">Period started</button>
-    </div>
-    <a class="textbtn" id="textBtn" href="#">Text my partner</a>
-    <p class="note">This opens your phone's Messages app with the note filled in. Nothing is sent until you tap send there. The number and note stay on this device.</p>
-  </div>
-
-  <h2>Backup</h2>
-  <div class="backup">
-    <button id="exportBtn">Export backup</button>
-    <label for="importFile">Import backup</label>
-    <input type="file" id="importFile" accept=".json,application/json">
-    <button id="copyBtn">Copy backup</button>
-  </div>
-  <p id="msg" role="status"></p>
-  <p class="note" id="sampleNote" hidden>Showing sample entries. They disappear once you log your own.</p>
-  <p class="note">Estimates come only from the periods you log here, so they get better after three or four cycles. They are not birth control and can't confirm ovulation. If anything seems unusual, ask your doctor.</p>
-  <p class="note">Clearing your browser data or switching phones wipes this log. Export a backup every month and keep the file somewhere safe.</p>
+    <p>Estimates are not birth control. Ask your doctor about anything unusual.</p>
+    <p class="sample" id="sampleNote" hidden>You're seeing sample dates. They disappear when you log your first period.</p>
+    <p class="alert" id="storeErr" role="alert" hidden>This browser isn't saving. Back up your data before closing.</p>
+  </footer>
+  <div id="toast" role="status"></div>
 </main>
+
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="shead">
+      <h2 id="sheetTitle"></h2>
+      <button type="button" class="iconbtn" id="closeSheet" aria-label="Close"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div id="sheetBody"></div>
+  </div>
+</dialog>
+
 <script>
 {
-const KEY = 'cyclelog-v1';
-const FLOWS = ['none','spotting','light','medium','heavy'];
-const BLEED = ['light','medium','heavy'];
-const SYMS = ['Cramps','Headache','Bloating','Tender breasts','Back pain','Acne','Tired','Low mood','Cravings','Nausea','Egg-white discharge','Positive ovulation test'];
+const KEY = 'petal-cycle-v1', OLD_KEY = 'cyclelog-v1', OLD_PARTNER = 'cyclelog-partner-v1';
+const FLOWS = ['Light','Medium','Heavy'];
+const TEMPLATES = ['PMS starts', "I'm ovulating", 'Period started'];
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,'0');
-const toN = s => { const [y,m,d] = s.split('-').map(Number); return Date.UTC(y,m-1,d)/864e5; };
-const toS = n => { const d = new Date(n*864e5); return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate()); };
-const todayN = () => { const t = new Date(); return Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())/864e5; };
-const fmt = (n, o) => new Date(n*864e5).toLocaleDateString([], Object.assign({timeZone:'UTC'}, o || {month:'short', day:'numeric'}));
-const isDay = k => /^\d{4}-\d{2}-\d{2}$/.test(k);
+const dateKey = d => d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+const fromKey = k => new Date(k + 'T12:00:00');
+const shift = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
+const ord = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5;
+const gap = (a, b) => ord(a) - ord(b);
+const fullDate = d => d.toLocaleDateString(undefined, {weekday:'long', month:'long', day:'numeric', year:'numeric'});
+const shortDate = d => d.toLocaleDateString(undefined, {month:'short', day:'numeric'});
+const validDate = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) && dateKey(fromKey(x)) === x;
+const validPhone = x => /^\+?[0-9 ().-]+$/.test(x) && x.replace(/\D/g,'').length >= 7 && x.replace(/\D/g,'').length <= 15;
+const isFlow = x => FLOWS.includes(x);
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MONTHS = Array.from({length:12}, (_, m) => new Date(2024, m, 1).toLocaleDateString(undefined, {month:'long'}));
 
-let state = load();
-let sel = todayN();
-let view = (() => { const d = new Date(sel*864e5); return {y:d.getUTCFullYear(), m:d.getUTCMonth()}; })();
-let msgTimer;
-
+// ---------- data ----------
+function samplePeriods(){
+  const now = new Date();
+  return [70, 41, 12].map(n => ({start: dateKey(shift(now, -n)), end: dateKey(shift(now, -n + 4)), flow: 'Medium'}));
+}
+function clean(v){
+  if (!v || typeof v !== 'object' || !Array.isArray(v.periods)) return null;
+  const periods = v.periods.filter(p => p && validDate(p.start) && (p.end === null || (validDate(p.end) && p.end >= p.start)) && isFlow(p.flow)).map(p => ({start:p.start, end:p.end, flow:p.flow}));
+  const daily = {};
+  if (v.daily && typeof v.daily === 'object' && !Array.isArray(v.daily))
+    for (const [k, f] of Object.entries(v.daily)) if (validDate(k) && (f === null || isFlow(f))) daily[k] = f;
+  const phone = typeof v.phone === 'string' && (!v.phone || validPhone(v.phone)) ? v.phone : '';
+  return {periods, daily, phone};
+}
+// The first Cycle log version stored one entry per day; turn those days into periods.
+function fromOld(days){
+  const cap = f => ({light:'Light', medium:'Medium', heavy:'Heavy'})[f];
+  const keys = Object.keys(days || {}).filter(k => validDate(k) && days[k] && cap(days[k].flow)).sort();
+  const periods = [], daily = {};
+  for (const k of keys){
+    const last = periods[periods.length - 1];
+    if (last && gap(fromKey(k), fromKey(last.end)) < 10) last.end = k;
+    else periods.push({start:k, end:k, flow:cap(days[k].flow)});
+    daily[k] = cap(days[k].flow);
+  }
+  return {periods, daily};
+}
 function load(){
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.days && typeof s.days === 'object') return s; } catch(e){}
-  return sample();
-}
-function save(){
-  state.sample = false;
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ flash('This browser would not save. Use Copy backup to keep your entries.'); }
-}
-function sample(){
-  const t = todayN(), days = {};
-  const put = (start, flows, syms) => flows.forEach((f,i) => { days[toS(start+i)] = {flow:f, symptoms:(syms[i]||[]), note:''}; });
-  put(t-98, ['medium','heavy','medium','light','light'], [['Cramps'],['Cramps','Tired']]);
-  put(t-70, ['light','heavy','heavy','medium','light','spotting'], [[],['Cramps','Back pain']]);
-  put(t-41, ['medium','heavy','medium','light','light'], [['Cramps','Headache'],['Tired']]);
-  put(t-12, ['medium','heavy','medium','light','spotting'], [['Cramps'],['Cramps','Low mood']]);
-  days[toS(t-42)] = {flow:'none', symptoms:['Bloating','Cravings'], note:''};
-  days[toS(t-55)] = {flow:'none', symptoms:['Egg-white discharge'], note:''};
-  return {sample:true, days};
-}
-function startFresh(){ if (state.sample) state = {sample:false, days:{}}; }
-
-// Periods: runs of light, medium or heavy days. A new period starts after 10 or more days without bleeding.
-function periods(){
-  const bleed = Object.keys(state.days).filter(k => isDay(k) && BLEED.includes(state.days[k].flow)).map(toN).sort((a,b) => a-b);
-  const out = [];
-  for (const n of bleed){
-    const last = out[out.length-1];
-    if (last && n - last.end < 10) last.end = n; else out.push({start:n, end:n});
+  let data = null, sample = true;
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    const c = clean(s);
+    if (c){ data = c; sample = !!s.sample; }
+  } catch(e){}
+  if (!data){
+    data = {periods:[], daily:{}, phone:''};
+    try {
+      const old = JSON.parse(localStorage.getItem(OLD_KEY));
+      if (old && old.days && !old.sample){ const o = fromOld(old.days); if (o.periods.length){ data.periods = o.periods; data.daily = o.daily; sample = false; } }
+    } catch(e){}
+    try {
+      const op = JSON.parse(localStorage.getItem(OLD_PARTNER));
+      if (op && typeof op.phone === 'string' && validPhone(op.phone.trim())) data.phone = op.phone.trim();
+    } catch(e){}
   }
-  return out;
+  if (sample){ data.periods = samplePeriods(); data.daily = {}; }
+  return {data, sample};
 }
-function stats(){
-  const ps = periods();
-  const lens = [];
-  for (let i = 1; i < ps.length; i++) lens.push(ps[i].start - ps[i-1].start);
-  const recent = lens.slice(-6).filter(l => l >= 15 && l <= 90);
-  const plens = ps.slice(-6).map(p => p.end - p.start + 1);
-  const avg = recent.length ? Math.round(recent.reduce((a,b) => a+b, 0) / recent.length) : null;
-  return {
-    ps, lens,
-    avg, typical: avg || 28, usingDefault: !avg,
-    min: recent.length ? Math.min(...recent) : 28,
-    max: recent.length ? Math.max(...recent) : 28,
-    plen: plens.length ? Math.round(plens.reduce((a,b) => a+b, 0) / plens.length) : 5
+let {data, sample} = load();
+function persist(){
+  try {
+    localStorage.setItem(KEY, JSON.stringify({sample, periods: sample ? [] : data.periods, daily: sample ? {} : data.daily, phone: data.phone}));
+    $('storeErr').hidden = true;
+  } catch(e){ $('storeErr').hidden = false; }
+}
+// Sample dates are only for show: the first real entry clears them.
+function beginReal(){ if (sample){ sample = false; data.periods = []; data.daily = {}; } }
+
+// ---------- state ----------
+let today = new Date();
+let month = new Date(today.getFullYear(), today.getMonth(), 1);
+let template = 0, edited = null, toastTimer, backupTried = false;
+let sheet = null, entryDate = '', entryFlow = 'Medium';
+const todayKey = () => dateKey(today);
+
+function model(){
+  const tk = todayKey();
+  const history = data.periods.filter(p => p.start <= tk).sort((a, b) => a.start.localeCompare(b.start));
+  const latest = history[history.length - 1] || null;
+  const start = latest ? fromKey(latest.start) : today;
+  const intervals = history.slice(1).map((p, i) => gap(fromKey(p.start), fromKey(history[i].start))).filter(n => n >= 15 && n <= 90).slice(-6);
+  const avg = (a, f) => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : f;
+  const cycle = avg(intervals, 28);
+  const lens = history.filter(p => p.end).map(p => gap(fromKey(p.end), fromKey(p.start)) + 1).slice(-6);
+  const periodDays = Math.max(1, Math.min(cycle - 3, avg(lens, 5)));
+  const ovulation = Math.max(6, cycle - 14);
+  const cycleDay = gap(today, start) + 1;
+  const remaining = cycle - cycleDay + 1;
+  const nextPeriod = shift(start, cycle);
+  const ovulationDate = shift(start, ovulation - 1);
+  const active = !!latest && latest.end === null && cycleDay <= periodDays;
+  const endOf = p => p.end || dateKey(shift(fromKey(p.start), periodDays - 1));
+  const flowOn = k => {
+    if (has(data.daily, k)) return data.daily[k];
+    const p = history.slice().reverse().find(p => k === p.start || (p.end && k > p.start && k <= p.end));
+    return p ? p.flow : null;
   };
+  return {history, latest, start, cycle, periodDays, ovulation, cycleDay, remaining, nextPeriod, ovulationDate, active, endOf, flowOn};
 }
-// Calendar-method window: from day (shortest cycle - 18) to day (longest cycle - 11), day 1 = first period day.
-function windowFor(base, s){
-  const from = base + Math.max(s.min - 19, 0), to = base + Math.max(s.max - 12, s.min - 19, 0);
-  return {from, to, ov: base + s.typical - 15};
-}
-function predictions(s){
-  const out = {per:new Set(), fert:new Set(), ov:new Set()};
-  if (!s.ps.length) return out;
-  const last = s.ps[s.ps.length-1].start;
-  const cycles = last + s.typical < todayN() ? 1 : 4; // late: no guesses past this cycle
-  for (let k = 0; k < cycles; k++){
-    const base = last + k*s.typical;
-    if (k > 0) for (let i = 0; i < s.plen; i++) out.per.add(base + i);
-    const w = windowFor(base, s);
-    for (let n = w.from; n <= w.to; n++) out.fert.add(n);
-    out.ov.add(w.ov);
-  }
-  return out;
+function messages(m){
+  return [
+    'Hey love, PMS may start around ' + shortDate(shift(m.nextPeriod, -5)) + ' (estimate).',
+    'Hey love, my estimated ovulation day is ' + shortDate(m.ovulationDate) + '.',
+    m.latest ? 'Hey love, my period started ' + shortDate(m.start) + '. A little TLC would be nice.' : 'Hey love, my period started. A little TLC would be nice.'
+  ];
 }
 
-function esc(x){ return String(x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function inDays(d){ return d === 0 ? 'today' : d === 1 ? 'tomorrow' : d > 1 ? 'in ' + d + ' days' : Math.abs(d) + ' days ago'; }
-
-function renderTop(s){
-  const t = todayN();
-  $('late').hidden = true;
-  if (!s.ps.length){
-    $('dayNum').textContent = '--';
-    $('dayLbl').textContent = 'Log your first period day to start';
-    $('nextP').textContent = '--'; $('fertW').textContent = '--';
+// ---------- render ----------
+function renderRing(m){
+  if (!m.latest){
+    $('ring').innerHTML = '<div class="ring"><svg viewBox="0 0 156 156" aria-hidden="true"><circle cx="78" cy="78" r="68" fill="#fffdfb" stroke="#f1e4de" stroke-width="8"/></svg><div class="c"><span class="k">Your cycle</span><h1>Hi</h1><p class="r">Log your first period</p></div></div>';
     return;
   }
-  const last = s.ps[s.ps.length-1];
-  const cd = t - last.start + 1;
-  $('dayNum').textContent = 'Day ' + cd;
-  $('dayLbl').textContent = (t <= last.end && t >= last.start) ? 'of this cycle, period day ' + cd : 'of this cycle';
-  const next = last.start + s.typical;
-  $('nextP').textContent = fmt(next) + ', ' + inDays(next - t);
-  if (next < t){
-    $('late').hidden = false;
-    $('late').textContent = 'Your period is ' + (t - next) + (t - next === 1 ? ' day' : ' days') + ' later than the estimate. Late periods happen, and if you are worried, ask your doctor.';
-  }
-  let w = windowFor(last.start, s), lbl = 'Fertile window, estimate';
-  if (w.to < t){ w = windowFor(next, s); lbl = 'Next fertile window, estimate'; }
-  $('fertLbl').textContent = lbl;
-  $('fertW').textContent = next < t ? 'Shown once your next period is logged' : (w.from === w.to ? fmt(w.from) : fmt(w.from) + ' to ' + fmt(w.to));
-  if (s.usingDefault) $('dayLbl').textContent += '. Using a typical 28 day cycle until you log two periods';
+  const c = m.cycle;
+  const pt = n => { const a = (n / c) * Math.PI * 2 - Math.PI / 2; return [78 + 68 * Math.cos(a), 78 + 68 * Math.sin(a)]; };
+  const arc = (s, e) => 'M ' + pt(s).join(' ') + ' A 68 68 0 ' + (e - s > c / 2 ? 1 : 0) + ' 1 ' + pt(e).join(' ');
+  const [ox, oy] = pt(m.ovulation - 0.5), [tx, ty] = pt(Math.min(Math.max(m.cycleDay, 1), c) - 0.5);
+  const rem = m.remaining > 0 ? 'Period in ' + m.remaining + (m.remaining === 1 ? ' day' : ' days') : m.remaining === 0 ? 'Period due today' : 'Period may be late';
+  $('ring').innerHTML =
+    '<div class="ring"><svg viewBox="0 0 156 156" aria-hidden="true">' +
+    '<circle cx="78" cy="78" r="68" fill="#fffdfb" stroke="#f1e4de" stroke-width="8"/>' +
+    '<path d="' + arc(0.25, m.periodDays - 0.2) + '" stroke="#d77e9a" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+    '<path d="' + arc(Math.max(0.3, m.ovulation - 5.75), m.ovulation + 0.75) + '" stroke="#dfc5e9" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+    '<circle cx="' + ox + '" cy="' + oy + '" r="3" fill="#825293"/>' +
+    '<circle cx="' + tx + '" cy="' + ty + '" r="6.5" fill="#fffdfb" stroke="#a53e61" stroke-width="2"/>' +
+    '</svg><div class="c"><span class="k">Your cycle</span><h1>Day ' + m.cycleDay + '</h1><p class="r">' + rem + '</p><span class="e">estimate</span></div></div>';
 }
-
-function renderCal(s){
-  const pred = predictions(s);
-  const t = todayN();
-  const first = Date.UTC(view.y, view.m, 1)/864e5;
-  const startN = first - new Date(first*864e5).getUTCDay();
-  $('monthName').textContent = fmt(first, {month:'long', year:'numeric'});
-  let h = ['S','M','T','W','T','F','S'].map(d => '<span class="wd" aria-hidden="true">' + d + '</span>').join('');
-  for (let n = startN; n < startN + 42; n++){
-    const d = new Date(n*864e5), key = toS(n), e = state.days[key];
-    const cls = ['d'], words = [fmt(n, {weekday:'long', month:'long', day:'numeric'})];
-    let dot = '';
-    if (d.getUTCMonth() !== view.m) cls.push('out');
-    if (e && BLEED.includes(e.flow)){ cls.push('per'); words.push(e.flow + ' flow'); }
-    else if (pred.per.has(n) && n > t){ cls.push('pred'); words.push('estimated period'); }
-    if (pred.fert.has(n) && !(e && BLEED.includes(e.flow))){ cls.push('fert'); words.push('estimated fertile window'); }
-    if (e && e.flow === 'spotting'){ dot = '<i class="sp"></i>'; words.push('spotting'); }
-    else if (pred.ov.has(n)){ dot = '<i class="ov"></i>'; words.push('estimated ovulation'); }
-    else if (e && (e.symptoms||[]).length){ dot = '<i class="sym"></i>'; }
-    if (e && (e.symptoms||[]).length) words.push(e.symptoms.length + ' symptoms');
-    if (n === t){ cls.push('today'); words.push('today'); }
-    if (n === sel) cls.push('sel');
-    h += '<button class="' + cls.join(' ') + '" data-n="' + n + '" aria-label="' + esc(words.join(', ')) + '"' + (n === sel ? ' aria-current="date"' : '') + '>' + d.getUTCDate() + dot + '</button>';
+function renderLog(m){
+  $('logBtn').innerHTML = m.active
+    ? '<svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Period ended?'
+    : '<svg class="i" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-2 4-6 7.7-6 11a6 6 0 0 0 12 0c0-3.3-4-7-6-11Z"/></svg>Log period';
+}
+function renderCal(m){
+  const tk = todayKey();
+  const label = MONTHS[month.getMonth()] + ' ' + month.getFullYear();
+  $('monthBtn').innerHTML = '<span>' + esc(label) + '</span><svg class="i" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  $('monthBtn').setAttribute('aria-label', label + ', jump to month and year');
+  const first = month.getDay();
+  const len = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  const count = Math.ceil((first + len) / 7) * 7;
+  let h = ['Su','Mo','Tu','We','Th','Fr','Sa'].map(d => '<span aria-hidden="true">' + d + '</span>').join('');
+  for (let i = 0; i < count; i++){
+    const d = shift(month, i - first), k = dateKey(d);
+    let cls = 'dot', status = '', ov = false;
+    if (m.latest){
+      const off = gap(d, m.start), pos = ((off % m.cycle) + m.cycle) % m.cycle + 1;
+      const actual = k <= tk ? m.flowOn(k) : null;
+      const ongoing = m.latest.end === null && k > m.latest.start && k <= m.endOf(m.latest) && !has(data.daily, k);
+      const predicted = (k >= tk && off >= m.cycle && pos <= m.periodDays) || ongoing;
+      const fertile = off >= 0 && pos >= m.ovulation - 5 && pos <= m.ovulation + 1;
+      ov = fertile && pos === m.ovulation;
+      if (actual){ cls += ' act'; status = actual + ' flow'; }
+      else if (predicted){ cls += ' pred'; status = 'period estimate'; }
+      else if (fertile){ cls += ' fert'; status = ov ? 'ovulation estimate' : 'fertile window estimate'; }
+      else if (d.getMonth() === month.getMonth()) cls += ' in';
+    } else if (d.getMonth() === month.getMonth()) cls += ' in';
+    const isToday = k === tk;
+    if (isToday) cls += ' now';
+    const inner = '<span class="' + cls + '">' + d.getDate() + (ov ? '<i></i>' : '') + '</span>';
+    const aria = fullDate(d) + (status ? ', ' + status : '') + (isToday ? ', today' : '');
+    h += k <= tk
+      ? '<button type="button" class="day" data-k="' + k + '" aria-label="' + esc(aria) + '"' + (isToday ? ' aria-current="date"' : '') + '>' + inner + '</button>'
+      : '<span class="day" role="img" aria-label="' + esc(aria) + '">' + inner + '</span>';
   }
   $('grid').innerHTML = h;
 }
-
-function renderEditor(){
-  const key = toS(sel), e = state.days[key] || {flow:'none', symptoms:[], note:''};
-  const future = sel > todayN();
-  $('selName').textContent = fmt(sel, {weekday:'short', month:'short', day:'numeric'});
-  $('futureNote').hidden = !future;
-  document.querySelectorAll('.flow').forEach(b => { b.setAttribute('aria-pressed', b.dataset.flow === (e.flow || 'none')); b.disabled = future; });
-  $('chips').innerHTML = SYMS.map(x => '<button class="chip" data-sym="' + esc(x) + '" aria-pressed="' + (e.symptoms||[]).includes(x) + '"' + (future ? ' disabled' : '') + '>' + esc(x) + '</button>').join('');
-  if (document.activeElement !== $('note')) $('note').value = e.note || '';
-  $('note').disabled = future;
-}
-
-function renderHist(s){
-  $('sCycle').textContent = s.avg || '--';
-  $('sPeriod').textContent = s.ps.length ? s.plen : '--';
-  $('sCount').textContent = s.ps.length;
-  const rows = s.ps.map((p,i) => ({p, cyc: s.ps[i+1] ? s.ps[i+1].start - p.start : null})).reverse().slice(0, 12);
-  $('hist').innerHTML = rows.map(({p, cyc}) =>
-    '<li><span class="w">' + esc(fmt(p.start, {month:'short', day:'numeric', year:'numeric'})) + ', ' + (p.end - p.start + 1) + (p.end === p.start ? ' day' : ' days') + '</span>' +
-    '<span class="c">' + (cyc ? cyc + ' day cycle' : 'current') + '</span>' +
-    '<button data-delp="' + p.start + '" data-end="' + p.end + '" aria-label="Delete the period that started ' + esc(fmt(p.start, {month:'long', day:'numeric'})) + '">Delete</button></li>'
-  ).join('') || '<li><span class="w">No periods logged yet.</span></li>';
-}
-
-function render(){
-  const s = stats();
-  renderTop(s); renderCal(s); renderEditor(); renderHist(s);
-  $('sampleNote').hidden = !state.sample;
-}
-
-function edit(fn){
-  if (sel > todayN()) return;
-  startFresh();
-  const key = toS(sel);
-  const e = state.days[key] || {flow:'none', symptoms:[], note:''};
-  fn(e);
-  if ((e.flow === 'none' || !e.flow) && !(e.symptoms||[]).length && !e.note) delete state.days[key]; else state.days[key] = e;
-  save(); render();
-}
-function flash(t){ $('msg').textContent = t; clearTimeout(msgTimer); msgTimer = setTimeout(() => $('msg').textContent = '', 5000); }
-function pick(n){
-  sel = n;
-  const d = new Date(n*864e5);
-  view = {y:d.getUTCFullYear(), m:d.getUTCMonth()};
-  render();
-}
-
-$('grid').addEventListener('click', ev => { const b = ev.target.closest('[data-n]'); if (b) pick(Number(b.dataset.n)); });
-$('prevM').addEventListener('click', () => { view.m--; if (view.m < 0){ view.m = 11; view.y--; } renderCal(stats()); });
-$('nextM').addEventListener('click', () => { view.m++; if (view.m > 11){ view.m = 0; view.y++; } renderCal(stats()); });
-$('todayBtn').addEventListener('click', () => pick(todayN()));
-document.querySelectorAll('.flow').forEach(b => b.addEventListener('click', () => edit(e => { e.flow = b.dataset.flow; })));
-$('chips').addEventListener('click', ev => {
-  const b = ev.target.closest('[data-sym]'); if (!b) return;
-  const x = b.dataset.sym;
-  edit(e => { e.symptoms = e.symptoms || []; e.symptoms = e.symptoms.includes(x) ? e.symptoms.filter(y => y !== x) : e.symptoms.concat(x); });
-});
-$('note').addEventListener('change', () => { const v = $('note').value.trim(); edit(e => { e.note = v; }); });
-
-$('addPast').addEventListener('click', () => {
-  const a = $('pStart').value, b = $('pEnd').value || $('pStart').value;
-  if (!a){ flash('Pick the first day of the period.'); return; }
-  let s = toN(a), e = toN(b);
-  if (e < s){ const x = s; s = e; e = x; }
-  if (s > todayN()){ flash('That date is in the future.'); return; }
-  e = Math.min(e, todayN());
-  if (e - s > 14){ flash('That is longer than 15 days. Check the dates.'); return; }
-  startFresh();
-  for (let n = s; n <= e; n++){
-    const k = toS(n), cur = state.days[k] || {flow:'none', symptoms:[], note:''};
-    if (!BLEED.includes(cur.flow)) cur.flow = 'medium';
-    state.days[k] = cur;
-  }
-  save(); $('pStart').value = ''; $('pEnd').value = '';
-  pick(s);
-  flash('Period added: ' + fmt(s) + ' to ' + fmt(e) + '. Tap a day to change its flow.');
-});
-$('hist').addEventListener('click', ev => {
-  const b = ev.target.closest('[data-delp]'); if (!b) return;
-  startFresh();
-  const s = Number(b.dataset.delp), e = Number(b.dataset.end);
-  for (let n = s; n <= e; n++){
-    const k = toS(n), cur = state.days[k];
-    if (!cur) continue;
-    cur.flow = 'none';
-    if (!(cur.symptoms||[]).length && !cur.note) delete state.days[k];
-  }
-  save(); render(); flash('Period deleted. Symptoms you logged on those days are kept.');
-});
-
-// Partner text: number and note kept in their own key, so saving them never turns sample entries into real ones.
-const PKEY = 'cyclelog-partner-v1';
-const DEFAULT_NOTE = 'Heads up, PMS week starts tomorrow. Extra patience and snacks appreciated.';
-let partner = (() => { try { const p = JSON.parse(localStorage.getItem(PKEY)); if (p && typeof p === 'object') return {phone: String(p.phone||''), note: String(p.note||DEFAULT_NOTE)}; } catch(e){} return {phone:'', note:DEFAULT_NOTE}; })();
-function savePartner(){ try { localStorage.setItem(PKEY, JSON.stringify(partner)); } catch(e){} }
-const cleanPhone = v => String(v).replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '');
-function smsHref(){
+function renderPartner(m){
+  $('numBtn').textContent = data.phone ? 'Edit number' : '+ Add number';
+  $('temps').innerHTML = TEMPLATES.map((t, i) => '<button type="button" class="temp" data-t="' + i + '" aria-pressed="' + (template === i) + '"><span>' + esc(t) + '</span></button>').join('');
+  const msg = edited !== null ? edited : messages(m)[template];
+  if (document.activeElement !== $('msg')) $('msg').value = msg;
+  const num = data.phone.replace(/[^\d+]/g, '');
+  const ok = !!data.phone && !!msg.trim();
   // "?&body=" is read correctly by both iPhone Messages and Android messaging apps.
-  return 'sms:' + cleanPhone(partner.phone) + '?&body=' + encodeURIComponent(partner.note);
+  $('sendLink').href = ok ? 'sms:' + num + '?&body=' + encodeURIComponent(msg) : '#';
+  $('sendLink').hidden = !ok;
+  $('sendNoNum').hidden = ok;
+  $('sendNoNum').setAttribute('aria-label', data.phone ? 'Send, add a message first' : 'Send, add your partner\u2019s number first');
 }
-function renderPartner(){
-  if (document.activeElement !== $('pPhone')) $('pPhone').value = partner.phone;
-  if (document.activeElement !== $('pNote')) $('pNote').value = partner.note;
-  const ok = cleanPhone(partner.phone).replace('+','').length >= 3 && partner.note.trim();
-  $('textBtn').href = ok ? smsHref() : '#';
-  $('textBtn').setAttribute('aria-disabled', ok ? 'false' : 'true');
+function render(){
+  const m = model();
+  renderRing(m); renderLog(m); renderCal(m); renderPartner(m);
+  $('sampleNote').hidden = !sample;
 }
-$('pPhone').addEventListener('input', () => { partner.phone = $('pPhone').value.slice(0, 40); savePartner(); renderPartner(); });
-$('pNote').addEventListener('input', () => { partner.note = $('pNote').value.slice(0, 300); savePartner(); renderPartner(); });
-function setNote(t){ partner.note = t; savePartner(); $('pNote').value = t; renderPartner(); }
-$('fillPms').addEventListener('click', () => setNote(DEFAULT_NOTE));
-$('fillNext').addEventListener('click', () => {
-  const s = stats();
-  if (!s.ps.length){ flash('Log a period first so there is a date to share.'); return; }
-  const next = s.ps[s.ps.length-1].start + s.typical;
-  setNote('Heads up, my period should start around ' + fmt(next, {weekday:'long', month:'long', day:'numeric'}) + '.');
-});
-$('fillStart').addEventListener('click', () => setNote('My period started today, so go easy on me this week. Heating pad and chocolate welcome.'));
-$('textBtn').addEventListener('click', ev => {
-  if ($('textBtn').getAttribute('aria-disabled') === 'true'){
-    ev.preventDefault();
-    flash(cleanPhone(partner.phone) ? 'Add a message first.' : "Add your partner's number first.");
+function toast(t){ $('toast').textContent = t; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').textContent = '', 3500); }
+
+// ---------- sheets ----------
+const TITLES = {period:'Log period', end:'Period ended?', day:'Log daily flow', jump:'Jump to month', phone:'Partner\u2019s number', restore:'Restore backup'};
+const dlg = $('sheet');
+let lastFocus = null;
+function flowField(){
+  return '<fieldset><legend>Flow</legend><div class="flows">' + FLOWS.map(f =>
+    '<label><input type="radio" name="flow" value="' + f + '"' + (entryFlow === f ? ' checked' : '') + '>' + f + '</label>').join('') + '</div></fieldset>';
+}
+function openSheet(name){
+  sheet = name; lastFocus = document.activeElement;
+  const m = model(), tk = todayKey();
+  $('sheetTitle').textContent = TITLES[name];
+  let h = '';
+  if (name === 'restore'){
+    h = '<div class="stack"><p class="help">Choose a Petal or Cycle log backup file. Restoring replaces the cycle logs and partner number on this device.</p>' +
+        '<input type="file" id="fileIn" accept=".json,application/json" hidden>' +
+        '<button type="button" class="primary" id="chooseFile">Choose backup file</button><p class="err" id="err" role="alert"></p></div>';
+  } else {
+    h = '<form id="sheetForm" novalidate>';
+    if (name === 'period' || name === 'end')
+      h += '<label class="lbl">' + (name === 'end' ? 'Last day of your period' : 'Start date') +
+           '<input class="field" type="date" id="dateIn" required max="' + tk + '"' + (name === 'end' && m.latest ? ' min="' + m.latest.start + '"' : '') + ' value="' + entryDate + '"></label>';
+    if (name === 'day') h += '<p class="help" style="font-weight:600">' + esc(fullDate(fromKey(entryDate))) + '</p>';
+    if (name === 'period' || name === 'day') h += flowField();
+    if (name === 'end') h += '<p class="help">Optional. If you don\u2019t log an end date, Petal uses your typical period length as an estimate.</p>';
+    if (name === 'jump')
+      h += '<div class="two"><label class="lbl">Month<select class="field" id="jumpM">' + MONTHS.map((mo, i) => '<option value="' + i + '"' + (i === month.getMonth() ? ' selected' : '') + '>' + esc(mo) + '</option>').join('') + '</select></label>' +
+           '<label class="lbl">Year<input class="field" type="number" inputmode="numeric" id="jumpY" min="1900" max="2200" required value="' + month.getFullYear() + '"></label></div>';
+    if (name === 'phone')
+      h += '<label class="lbl">Phone number<input class="field" type="tel" id="phoneIn" autocomplete="off" placeholder="+1 555 010 2345" value="' + esc(data.phone) + '"></label>' +
+           '<p class="help">Saved on this device. Send opens Messages with a draft; nothing is sent automatically.</p>';
+    h += '<p class="err" id="err" role="alert"></p><button type="submit" class="primary">' + (name === 'jump' ? 'Go to month' : 'Save') + '</button>';
+    if (name === 'day' && m.flowOn(entryDate)) h += '<button type="button" class="ghost" id="removeFlow">Remove flow for this day</button>';
+    h += '</form>';
   }
+  $('sheetBody').innerHTML = h;
+  try { dlg.showModal(); } catch(e){ dlg.setAttribute('open', ''); }
+}
+function closeSheet(){
+  sheet = null;
+  try { dlg.close(); } catch(e){ dlg.removeAttribute('open'); }
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+$('closeSheet').addEventListener('click', closeSheet);
+dlg.addEventListener('cancel', e => { e.preventDefault(); closeSheet(); });
+
+function savePeriodStart(){
+  beginReal();
+  const n = model();
+  const periods = data.periods.filter(p => p.start !== entryDate).map(p =>
+    (p.start < entryDate && n.endOf(p) >= entryDate) ? Object.assign({}, p, {end: dateKey(shift(fromKey(entryDate), -1))}) : p);
+  periods.push({start: entryDate, end: null, flow: entryFlow});
+  data.periods = periods;
+  data.daily = Object.assign({}, data.daily, {[entryDate]: entryFlow});
+  const d = fromKey(entryDate); month = new Date(d.getFullYear(), d.getMonth(), 1);
+  toast('Period logged.');
+}
+function saveDay(){
+  beginReal();
+  const n = model();
+  const d = fromKey(entryDate), before = dateKey(shift(d, -1)), after = dateKey(shift(d, 1));
+  let periods = data.periods;
+  if (!n.history.some(p => entryDate >= p.start && entryDate <= n.endOf(p))){
+    const prior = n.history.find(p => n.endOf(p) === before);
+    const next = n.history.find(p => p.start === after);
+    if (prior && next) periods = periods.filter(p => p !== next).map(p => p === prior ? Object.assign({}, p, {end: next.end}) : p);
+    else if (prior) periods = periods.map(p => p === prior ? Object.assign({}, p, {end: entryDate}) : p);
+    else if (next) periods = periods.map(p => p === next ? Object.assign({}, p, {start: entryDate}) : p);
+    else periods = periods.concat([{start: entryDate, end: entryDate, flow: entryFlow}]);
+  }
+  data.periods = periods;
+  data.daily = Object.assign({}, data.daily, {[entryDate]: entryFlow});
+  toast('Day saved.');
+}
+dlg.addEventListener('submit', e => {
+  e.preventDefault();
+  const err = t => { $('err').textContent = t; };
+  const m = model(), tk = todayKey();
+  if (sheet === 'period' || sheet === 'end'){
+    entryDate = $('dateIn').value;
+    if (!validDate(entryDate)) return err('Pick a date.');
+    if (entryDate > tk) return err('Pick today or an earlier day.');
+  }
+  if (sheet === 'period') savePeriodStart();
+  else if (sheet === 'end'){
+    if (!m.latest || entryDate < m.latest.start) return err('Pick a day on or after ' + shortDate(m.start) + '.');
+    const target = m.latest;
+    data.periods = data.periods.map(p => p === target ? Object.assign({}, p, {end: entryDate}) : p);
+    toast('End date saved.');
+  }
+  else if (sheet === 'day') saveDay();
+  else if (sheet === 'jump'){
+    const y = Number($('jumpY').value), mo = Number($('jumpM').value);
+    if (!(y >= 1900 && y <= 2200)) return err('Enter a year.');
+    month = new Date(y, mo, 1);
+  }
+  else if (sheet === 'phone'){
+    const v = $('phoneIn').value.trim();
+    if (v && !validPhone(v)) return err('Enter a valid phone number, including the country code if needed.');
+    data.phone = v;
+    toast(v ? 'Number saved on this device.' : 'Number removed.');
+  }
+  persist(); closeSheet(); render();
+});
+dlg.addEventListener('click', e => {
+  if (e.target === dlg){ closeSheet(); return; }
+  if (e.target.closest('#removeFlow')){
+    beginReal();
+    const p = data.periods.find(p => p.start === entryDate);
+    if (p){
+      const nx = dateKey(shift(fromKey(entryDate), 1));
+      data.periods = (p.end === entryDate || nx > todayKey()) ? data.periods.filter(x => x !== p) : data.periods.map(x => x === p ? Object.assign({}, x, {start: nx}) : x);
+    }
+    data.daily = Object.assign({}, data.daily, {[entryDate]: null});
+    persist(); closeSheet(); render(); toast('Flow removed.');
+  }
+  if (e.target.closest('#chooseFile')) $('fileIn').click();
+});
+dlg.addEventListener('change', async e => {
+  if (e.target.name === 'flow'){ entryFlow = e.target.value; return; }
+  if (e.target.id !== 'fileIn') return;
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const parsed = JSON.parse(await f.text());
+    let next = null;
+    if (parsed && parsed.app === 'cyclelog' && parsed.days){
+      const o = fromOld(parsed.days);
+      const op = parsed.partner && String(parsed.partner.phone || '').trim();
+      next = {periods: o.periods, daily: o.daily, phone: op && validPhone(op) ? op : data.phone};
+    } else next = clean(parsed);
+    if (!next || !next.periods.length) throw new Error('bad');
+    data = next; sample = false; edited = null;
+    persist(); closeSheet(); render(); toast('Backup restored.');
+  } catch(x){ $('err').textContent = 'This is not a Petal or Cycle log backup. Choose the .json file you backed up.'; }
 });
 
-function backupText(){ return JSON.stringify({app:'cyclelog', version:1, exported: new Date().toString(), days: state.days, partner}, null, 1); }
-$('exportBtn').addEventListener('click', () => {
+// ---------- main events ----------
+$('logBtn').addEventListener('click', () => {
+  const m = model();
+  entryDate = todayKey(); entryFlow = 'Medium';
+  openSheet(m.active ? 'end' : 'period');
+});
+$('grid').addEventListener('click', e => {
+  const b = e.target.closest('[data-k]'); if (!b) return;
+  const m = model();
+  entryDate = b.dataset.k; entryFlow = m.flowOn(entryDate) || 'Medium';
+  openSheet('day');
+});
+$('monthBtn').addEventListener('click', () => openSheet('jump'));
+$('todayBtn').addEventListener('click', () => { month = new Date(today.getFullYear(), today.getMonth(), 1); render(); });
+$('prevM').addEventListener('click', () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1); render(); });
+$('nextM').addEventListener('click', () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1); render(); });
+$('numBtn').addEventListener('click', () => openSheet('phone'));
+$('sendNoNum').addEventListener('click', () => { if (!data.phone) openSheet('phone'); else toast('Add a message first.'); });
+$('temps').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; template = Number(b.dataset.t); edited = null; $('msg').blur(); render(); });
+$('msg').addEventListener('input', () => { edited = $('msg').value; render(); });
+$('restoreBtn').addEventListener('click', () => openSheet('restore'));
+$('backupBtn').addEventListener('click', async () => {
+  const text = JSON.stringify({app:'petal', version:1, exported: new Date().toString(), periods: sample ? [] : data.periods, daily: sample ? {} : data.daily, phone: data.phone}, null, 2);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text); toast('Backup copied. Paste it into a private note.'); }
+    catch(y){ toast('This browser blocked the backup.'); }
+  };
+  if (backupTried) return copy();
   try {
-    const blob = new Blob([backupText()], {type:'application/json'});
+    const url = URL.createObjectURL(new Blob([text], {type:'application/json'}));
     const a = document.createElement('a');
-    const d = new Date();
-    a.href = URL.createObjectURL(blob);
-    a.download = 'cycle-log-backup-' + d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + '.json';
+    a.href = url; a.download = 'petal-backup-' + todayKey() + '.json';
     document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    flash('Backup file saved. If nothing downloaded, use Copy backup.');
-  } catch(e){ flash('This browser blocked the download. Use Copy backup instead.'); }
-});
-$('copyBtn').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(backupText()); flash('Backup copied. Paste it into a private note to keep it.'); }
-  catch(e){ flash('Copying was blocked here.'); }
-});
-$('importFile').addEventListener('change', async ev => {
-  const f = ev.target.files[0]; if (!f) return;
-  try {
-    const data = JSON.parse(await f.text());
-    if (!data || data.app !== 'cyclelog' || !data.days || typeof data.days !== 'object') throw new Error('bad');
-    const days = {};
-    for (const [k, v] of Object.entries(data.days)){
-      if (!isDay(k) || !v) continue;
-      days[k] = {
-        flow: FLOWS.includes(v.flow) ? v.flow : 'none',
-        symptoms: Array.isArray(v.symptoms) ? v.symptoms.filter(x => SYMS.includes(x)) : [],
-        note: typeof v.note === 'string' ? v.note.slice(0, 200) : ''
-      };
-    }
-    state = {sample:false, days};
-    if (data.partner && typeof data.partner === 'object'){
-      partner = {phone: String(data.partner.phone||'').slice(0, 40), note: String(data.partner.note||DEFAULT_NOTE).slice(0, 300)};
-      savePartner(); renderPartner();
-    }
-    save(); render(); flash('Backup loaded: ' + Object.keys(days).length + (Object.keys(days).length === 1 ? ' day.' : ' days.'));
-  } catch(e){ flash('That file is not a backup from this log.'); }
-  ev.target.value = '';
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    backupTried = true;
+    toast('Backup saved. If nothing downloaded, tap again to copy it.');
+  } catch(x){ copy(); }
 });
 
 render();
-renderPartner();
-let lastDay = todayN();
-setInterval(() => { if (todayN() !== lastDay){ lastDay = todayN(); render(); } }, 60000);
+persist();
+setInterval(() => { const n = new Date(); if (dateKey(n) !== dateKey(today)){ today = n; render(); } }, 30000);
 }
 </script>
 </body>
